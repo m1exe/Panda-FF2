@@ -52,12 +52,19 @@
     "ff2Changes": [
       {
         "attributes": {
+          "fire rate bonus": "0.6",
           "drop health pack on kill": "1",
           "ubercharge rate bonus for healer": "0.75",
+          "melee range multiplier": "1.25",
+          "increased jump height": "2.65",
+          "boost on damage": "1",
+          "hype decays over time": "1",
           "reduced_healing_from_medics": "0.75"
         },
         "custom": {
-          "mod crit type glow": "2"
+          "mod crit type glow": "2",
+          "primary weapon disabled": "1",
+          "secondary weapon disabled": "1"
         },
         "source": "item",
         "sourceKey": "317",
@@ -75,7 +82,7 @@
         "label": "tf_weapon_bat"
       }
     ],
-    "changeCount": 5,
+    "changeCount": 12,
     "image": "data/images/weapons/Candy_Cane.png"
   },
   {
@@ -419,6 +426,48 @@
     "image": "data/images/weapons/Pistol.png"
   },
   {
+    "name": "Disciplinary Action",
+    "classname": "tf_weapon_shovel",
+    "class": "Soldier",
+    "slot": "Melee",
+    "ff2": true,
+    "defindexes": [
+      447
+    ],
+    "ff2Changes": [
+      {
+        "attributes": {
+          "fire rate bonus": "0.8",
+          "move speed bonus": "1.25",
+          "provide on active": "1",
+          "switch from wep deploy time decreased": "0.8",
+          "melee range multiplier": "1.8",
+          "speed_boost_on_hit": "1",
+          "single wep deploy time decreased": "0.67"
+        },
+        "custom": {
+          "mod crit type glow": "2"
+        },
+        "source": "item",
+        "sourceKey": "447",
+        "defindexes": [
+          447
+        ],
+        "label": "Item #447"
+      },
+      {
+        "custom": {
+          "mod crit type glow": "2"
+        },
+        "source": "classname",
+        "sourceKey": "tf_weapon_shovel",
+        "label": "tf_weapon_shovel"
+      }
+    ],
+    "changeCount": 9,
+    "image": "data/images/weapons/DisciplinaryAction.png"
+  },
+  {
     "name": "Market Gardener",
     "classname": "tf_weapon_shovel",
     "class": "Soldier",
@@ -506,19 +555,20 @@
     "ff2Changes": [
       {
         "attributes": {
-          "damage penalty": "0.87",
-          "heal on hit for rapidfire": "2",
+          "damage penalty": "0.8",
+          "max health additive bonus": "-25",
           "self dmg push force decreased": "0.9",
-          "maxammo primary increased": "3",
-          "Reload time decreased": "0.6",
-          "health from packs decreased": "0.6",
-          "rocket jump damage reduction": "0.55",
-          "rocketjump attackrate bonus": "0.1",
-          "clipsize increase on kill": "16",
+          "maxammo primary increased": "8",
+          "Reload time decreased": "0.52",
+          "rocket jump damage reduction": "0.5",
+          "blast dmg to self increased": "0.9",
+          "rocketjump attackrate bonus": "0.08",
+          "clipsize increase on kill": "11",
           "patient overheal penalty": "0.5",
           "crits_become_minicrits": "1"
         },
         "custom": {
+          "mod crit type glow": "1",
           "knockback modifier": "0.15"
         },
         "source": "item",
@@ -529,7 +579,7 @@
         "label": "Item #1104"
       }
     ],
-    "changeCount": 12,
+    "changeCount": 13,
     "image": "data/images/weapons/Air_Strike.png"
   },
   {
@@ -544,15 +594,16 @@
     "ff2Changes": [
       {
         "attributes": {
-          "damage penalty": "0.8",
-          "clip size bonus": "3.75",
-          "maxammo primary increased": "6",
-          "Reload time decreased": "0.35",
+          "damage penalty": "0.6",
+          "clip size bonus": "8.25",
+          "self dmg push force decreased": "0.6",
+          "maxammo primary increased": "9.5",
+          "Reload time decreased": "0.25",
           "Blast radius decreased": "0.7",
-          "Projectile speed increased": "1.5",
-          "fire rate bonus HIDDEN": "0.1",
-          "crits_become_minicrits": "1",
-          "blast dmg to self increased": "1.2"
+          "Projectile speed increased": "1.8",
+          "blast dmg to self increased": "0.75",
+          "fire rate bonus HIDDEN": "0.05",
+          "crits_become_minicrits": "1"
         },
         "custom": {
           "knockback modifier": "0.75"
@@ -578,7 +629,7 @@
         "label": "tf_weapon_rocketlauncher"
       }
     ],
-    "changeCount": 13,
+    "changeCount": 15,
     "image": "data/images/weapons/Beggars_Bazooka.png"
   },
   {
@@ -772,7 +823,7 @@
         "label": "tf_weapon_rocketlauncher"
       }
     ],
-    "changeCount": 14,
+    "changeCount": 15,
     "image": "data/images/weapons/Rocket_Jumper.png"
   },
   {
@@ -813,9 +864,9 @@
     "ff2Changes": [
       {
         "attributes": {
-          "increase buff duration": "1.5",
           "max health additive bonus": "20",
-          "health regen": "4"
+          "health regen": "4",
+          "increase buff duration": "1.5"
         },
         "source": "item",
         "sourceKey": "129 1001",
@@ -826,7 +877,7 @@
         "label": "Item #129, #1001"
       }
     ],
-    "changeCount": 1,
+    "changeCount": 3,
     "image": "data/images/weapons/BuffBanner.png"
   },
   {
@@ -940,17 +991,27 @@
     "ff2Changes": [
       {
         "attributes": {
-          "fire rate bonus": "0.5"
+          "damage penalty": "0.75",
+          "fire rate bonus": "0.75",
+          "heal on hit for rapidfire": "3",
+          "Reload time decreased": "0",
+          "Projectile speed increased": "2",
+          "move speed bonus": "1.37",
+          "provide on active": "1",
+          "dmg from melee increased": "0.67",
+          "increased jump height": "1.34"
         },
         "custom": {
-          "mod crit type glow": "2"
+          "mod crit type glow": "2",
+          "cannot be disabled": "1",
+          "primary weapon disabled": "1"
         },
         "source": "classname",
         "sourceKey": "tf_weapon_raygun",
         "label": "tf_weapon_raygun"
       }
     ],
-    "changeCount": 2,
+    "changeCount": 12,
     "image": "data/images/weapons/Righteous_Bison.png"
   },
   {
@@ -1244,14 +1305,15 @@
           "minicrit vs burning player": "1"
         },
         "custom": {
-          "mod airblast rage": "8"
+          "mod airblast rage": "8",
+          "mod airblast stale": "0.75"
         },
         "source": "classname",
         "sourceKey": "tf_weapon_flamethrower",
         "label": "tf_weapon_flamethrower"
       }
     ],
-    "changeCount": 18,
+    "changeCount": 19,
     "image": "data/images/weapons/Backburner.png"
   },
   {
@@ -1272,7 +1334,8 @@
           "switch from wep deploy time decreased": "0.3"
         },
         "custom": {
-          "mod airblast rage": "8"
+          "mod airblast rage": "8",
+          "mod airblast stale": "0.75"
         },
         "source": "item",
         "sourceKey": "215",
@@ -1290,14 +1353,15 @@
           "minicrit vs burning player": "1"
         },
         "custom": {
-          "mod airblast rage": "8"
+          "mod airblast rage": "8",
+          "mod airblast stale": "0.75"
         },
         "source": "classname",
         "sourceKey": "tf_weapon_flamethrower",
         "label": "tf_weapon_flamethrower"
       }
     ],
-    "changeCount": 11,
+    "changeCount": 13,
     "image": "data/images/weapons/Degreaser.png"
   },
   {
@@ -1309,22 +1373,20 @@
     "ff2Changes": [
       {
         "attributes": {
-          "damage bonus": "1.15",
-          "airblast cost increased": "2",
-          "minicrit vs burning player": "1",
-          "speed_boost_on_hit": "1",
-          "crits_become_minicrits": "1"
+          "maxammo secondary reduced": "0.75",
+          "overheal penalty": "0.5",
+          "gesture speed increase": "3.15",
+          "airblast disabled": "1"
         },
         "custom": {
-          "knockback modifier": "0.6",
-          "mod airblast rage": "8"
+          "knockback modifier": "1.45"
         },
         "source": "classname",
         "sourceKey": "tf_weapon_rocketlauncher_fireball",
         "label": "tf_weapon_rocketlauncher_fireball"
       }
     ],
-    "changeCount": 7,
+    "changeCount": 5,
     "image": "data/images/weapons/Dragons_Fury.png"
   },
   {
@@ -1339,6 +1401,9 @@
     "ff2Changes": [
       {
         "attributes": {
+          "damage bonus": "1.15",
+          "heal on hit for rapidfire": "2",
+          "gesture speed increase": "1.75",
           "patient overheal penalty": "0.75"
         },
         "source": "item",
@@ -1357,14 +1422,15 @@
           "minicrit vs burning player": "1"
         },
         "custom": {
-          "mod airblast rage": "8"
+          "mod airblast rage": "8",
+          "mod airblast stale": "0.75"
         },
         "source": "classname",
         "sourceKey": "tf_weapon_flamethrower",
         "label": "tf_weapon_flamethrower"
       }
     ],
-    "changeCount": 7,
+    "changeCount": 11,
     "image": "data/images/weapons/Phlogistinator.png"
   },
   {
@@ -1791,7 +1857,8 @@
       {
         "attributes": {
           "damage bonus": "2.25",
-          "mod mini-crit airborne": "1"
+          "mod mini-crit airborne": "1",
+          "crits_become_minicrits": "1"
         },
         "source": "item",
         "sourceKey": "308",
@@ -1815,7 +1882,7 @@
         "label": "tf_weapon_grenadelauncher"
       }
     ],
-    "changeCount": 7,
+    "changeCount": 8,
     "image": "data/images/weapons/Loch-n-Load.png"
   },
   {
@@ -1840,6 +1907,45 @@
     ],
     "changeCount": 5,
     "image": "data/images/weapons/Loose_Cannon.png"
+  },
+  {
+    "name": "Chargin' Targe",
+    "classname": "tf_wearable_demoshield",
+    "class": "Demoman",
+    "slot": "Secondary",
+    "ff2": true,
+    "defindexes": [
+      131
+    ],
+    "ff2Changes": [
+      {
+        "attributes": {
+          "backstab shield": "1",
+          "charge time increased": "20",
+          "mult charge turn control": "0",
+          "charge impact damage increased": "9",
+          "charge recharge rate increased": "0",
+          "kill refills meter": "0.2"
+        },
+        "source": "item",
+        "sourceKey": "131",
+        "defindexes": [
+          131
+        ],
+        "label": "Item #131"
+      },
+      {
+        "attributes": {
+          "backstab shield": "1",
+          "no charge impact range": "1"
+        },
+        "source": "classname",
+        "sourceKey": "tf_wearable_demoshield",
+        "label": "tf_wearable_demoshield"
+      }
+    ],
+    "changeCount": 8,
+    "image": "data/images/weapons/CharginTarge.png"
   },
   {
     "name": "Demoman Shield",
@@ -1889,6 +1995,45 @@
     "image": "data/images/weapons/Quickiebomb_Launcher.png"
   },
   {
+    "name": "Splendid Screen",
+    "classname": "tf_wearable_demoshield",
+    "class": "Demoman",
+    "slot": "Secondary",
+    "ff2": true,
+    "defindexes": [
+      406
+    ],
+    "ff2Changes": [
+      {
+        "attributes": {
+          "backstab shield": "1",
+          "mult charge turn control": "1.75",
+          "charge recharge rate increased": "3"
+        },
+        "custom": {
+          "knockback modifier": "4.5"
+        },
+        "source": "item",
+        "sourceKey": "406",
+        "defindexes": [
+          406
+        ],
+        "label": "Item #406"
+      },
+      {
+        "attributes": {
+          "backstab shield": "1",
+          "no charge impact range": "1"
+        },
+        "source": "classname",
+        "sourceKey": "tf_wearable_demoshield",
+        "label": "tf_wearable_demoshield"
+      }
+    ],
+    "changeCount": 6,
+    "image": "data/images/weapons/Splendid_Screen.png"
+  },
+  {
     "name": "Sticky Jumper",
     "classname": "tf_weapon_pipebomblauncher",
     "class": "Demoman",
@@ -1923,8 +2068,47 @@
         "label": "Item #265"
       }
     ],
-    "changeCount": 11,
+    "changeCount": 12,
     "image": "data/images/weapons/Sticky_Jumper.png"
+  },
+  {
+    "name": "Tide Turner",
+    "classname": "tf_wearable_demoshield",
+    "class": "Demoman",
+    "slot": "Secondary",
+    "ff2": true,
+    "defindexes": [
+      1099
+    ],
+    "ff2Changes": [
+      {
+        "attributes": {
+          "backstab shield": "1",
+          "gesture speed increase": "6",
+          "kill refills meter": "0.3"
+        },
+        "custom": {
+          "dmg taken from fall reduced": "0.5"
+        },
+        "source": "item",
+        "sourceKey": "1099",
+        "defindexes": [
+          1099
+        ],
+        "label": "Item #1099"
+      },
+      {
+        "attributes": {
+          "backstab shield": "1",
+          "no charge impact range": "1"
+        },
+        "source": "classname",
+        "sourceKey": "tf_wearable_demoshield",
+        "label": "tf_wearable_demoshield"
+      }
+    ],
+    "changeCount": 6,
+    "image": "data/images/weapons/Tide_Turner.png"
   },
   {
     "name": "Eviction Notice",
@@ -1980,7 +2164,6 @@
         "strip": true,
         "attributes": {
           "damage bonus": "1.7",
-          "heal on hit for rapidfire": "35",
           "maxammo secondary reduced": "0.5",
           "move speed bonus": "1.3",
           "deploy time decreased": "0.5",
@@ -1989,6 +2172,7 @@
         },
         "custom": {
           "mod crit type glow": "2",
+          "knockback modifier": "4.25",
           "primary weapon disabled": "1"
         },
         "source": "item",
@@ -3020,14 +3204,15 @@
       {
         "custom": {
           "mod crit type glow": "2",
-          "melee sickle climb": "25"
+          "melee sickle climb": "25",
+          "cannot drop": "1"
         },
         "source": "classname",
         "sourceKey": "tf_weapon_club",
         "label": "tf_weapon_club"
       }
     ],
-    "changeCount": 6,
+    "changeCount": 7,
     "image": "data/images/weapons/Kukri.png"
   },
   {
@@ -3294,15 +3479,14 @@
     "ff2Changes": [
       {
         "custom": {
-          "jarate limit": "1500",
-          "jarate is rage loss": "8"
+          "jarate limit DISPLAY ONLY": "1500"
         },
         "source": "classname",
         "sourceKey": "tf_weapon_jar",
         "label": "tf_weapon_jar"
       }
     ],
-    "changeCount": 2,
+    "changeCount": 1,
     "image": "data/images/weapons/Jarate.png"
   },
   {
@@ -3441,7 +3625,7 @@
         "label": "Item #574"
       }
     ],
-    "changeCount": 6,
+    "changeCount": 4,
     "image": "data/images/weapons/Wanga_Prick.png"
   },
   {
@@ -3628,6 +3812,10 @@
           "damage bonus": "1.15",
           "crit_dmg_falloff": "1"
         },
+        "custom": {
+          "mod crit type glow": "1",
+          "knockback modifier": "0.6"
+        },
         "source": "item",
         "sourceKey": "224",
         "defindexes": [
@@ -3649,7 +3837,7 @@
         "label": "tf_weapon_revolver"
       }
     ],
-    "changeCount": 6,
+    "changeCount": 9,
     "image": "data/images/weapons/Letranger.png"
   },
   {
@@ -3705,7 +3893,8 @@
           "Sniper": {
             "custom": {
               "mod crit type glow": "2",
-              "melee sickle climb": "25"
+              "melee sickle climb": "25",
+              "cannot drop": "1"
             }
           }
         },
@@ -3725,7 +3914,7 @@
         "label": "tf_weapon_bat"
       }
     ],
-    "changeCount": 12,
+    "changeCount": 13,
     "image": "data/images/weapons/FryingPan.png"
   },
   {
@@ -3738,22 +3927,6 @@
       1153
     ],
     "ff2Changes": [
-      {
-        "attributes": {
-          "damage penalty": "1",
-          "clip size penalty": "0.66",
-          "fire rate bonus": "0",
-          "bullets per shot bonus": "1",
-          "weapon spread bonus": "0.8",
-          "auto fires full clip": "1"
-        },
-        "source": "item",
-        "sourceKey": "1153",
-        "defindexes": [
-          1153
-        ],
-        "label": "Item #1153"
-      },
       {
         "classOverrides": {
           "Soldier": {
@@ -3780,7 +3953,7 @@
         "label": "tf_weapon_shotgun"
       }
     ],
-    "changeCount": 12,
+    "changeCount": 6,
     "image": "data/images/weapons/Panic_Attack.png"
   }
 ]
