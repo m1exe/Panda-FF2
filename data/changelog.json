@@ -1,5 +1,293 @@
 [
-{
+  {
+    "date": "2026-12-16",
+    "title": "Energineer & weapon balance",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Energineer",
+        "description": "- Energineer\n  - Restored the lightning balls on rage, however now they don't deal any damage"
+      },
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Phlogistinator & Dragon's Fury",
+        "description": "- Phlogistinator\n  - Reduced damage bonus (+25% -> +15%)\n  - Reduced healing on hit (3 -> 2)\n  - Reduced taunt speed increase (+250% -> +75%)\n\n- Dragon's Fury\n  - Reduced knockback (+60% -> +45%)"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-15",
+    "title": "Boss selection & weapon changes",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Boss selection and balance changes",
+        "description": "- Certain bosses can no longer be randomly picked (they can still be selected via boss selection menu)\n  - Captain Rattleton\n  - DeGroot Royal\n  - Fedorable\n  - Ja_bot_rc9\n  - Koishi Komeiji\n  - Pepsiman\n  - Ronald McDonald\n  - Senator Armstrong\n\n- Captain Rattleton\n  - Increased health per player by 5%\n  - Minions can no longer goomba\n  - No longer has increased range on his melee\n  - Pirate Skeletons are now minimized and can jump higher, and have less health + other smaller changes\n  - Elite Skeletons can now heal on hit\n  - Increased Elite Skeleton summon rage cost (20 -> 25)\n  - Increased Elite Skeleton health (300 -> 350)\n\n- Energineer\n  - Can now throw 9 lightning balls on rage in random directions\n\n- Ja_bot_rc9\n  - Moved Blast jump spell ability to MOUSE2\n\n  - Lifeloss now spawns a capture flag that requires at least 1 red player to capture\n    - Spawns every 40s with a warning 5s before it activates\n    - Deals 50 damage flat to red side, 300 damage flat to blue side\n\n  - Lifeloss now grants a new ability on MOUSE3 - \"Lesser jump bots\"\n    - Summons lesser jump bots to your side\n    - 30% rage cost, 55s cooldown, 75s delay\n    - Decreased lesser jump_bot health (75 -> 60)\n\n  - Impulse 101\n    - Reduced rage cost (25 -> 20)\n    - Cooldown increased from 25s to 26s (6s downtime between additional usages, applies to delay)\n\n  - Rage changes\n    - Ion cannon range reduced by 150\n    - Gain a rocket jumper on rage that lasts for the duration of the invulnerability that is identical to impulse 101's\n    - Red's FOV is increased for 7.5s upon use\n\n- Koishi Komeiji\n  - Removed the blue screen activation delay after the pause ability\n- Vagineer\n  - Rope now applies Marked-for-Death to the player, instead of sliding\n  - Increased amount of grip charges you get per rage (3 -> 4)\n  - Rage changes\n    - Increased rage duration (7.5s -> 10s)\n    - Vagineer now gets the following effects on rage: Minicrits, Megaheal (Quick-Fix), Vampire powerup"
+      },
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Weapon balance and fixes",
+        "description": "- Bonk\n  - Fixed the visual effect lingering permanently\n\n- Righteous Bison\n  - Added: Primary weapon disabled\n  - Added: -25% damage penalty\n  - Added: On Hit: Gain up to +3 health\n  - Added: 100% faster reload time\n  - Added: +100% projectile speed\n  - Added: +37% faster move speed on wearer (only active when weapon is in hand)\n  - Added: -33% damage from melee sources while active\n  - Added: +34% greater jump height when active\n\n- Disciplinary Action\n  - Added: +20% faster firing speed\n  - Added: +25% faster move speed on wearer (only active when weapon is in hand)\n  - Added: This weapon holsters 20% faster\n  - Added: 80% increased melee attack range\n  - Added: This weapon deploys 33% faster\n\n- Flamethrower / Degreaser\n  - Delay between airblasts is now increased with every airblast\n\n- Phlogistinator\n  - Removed taunt prevention while stunned\n  - Added: +25% damage bonus\n  - Added: On Hit: Gain up to +3 health\n  - Added: +250% faster taunt speed on wearer\n\n- Dragon's Fury\n  - Added: +60% knockback\n  - Removed all existing attributes\n  - Added: -25% max secondary ammo on wearer\n  - Added: -50% max overheal\n  - Added: +215% faster taunt speed on wearer\n  - Added: No airblast\n\n- Revolver\n  - Removed: Critical damage is affected by range"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "title": "Shield fix",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "weapons",
+        "action": "fixed",
+        "title": "Demoman shields",
+        "description": "- Fixed shields not blocking hits"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "title": "Boss roster & balance changes",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Boss removals, BomberZ, DeGroot Royal, Demopan & Nightmare Medic",
+        "description": "- Removed Psychadelic Doc and Pyronus\n\n- BomberZ\n  - Minions now get halved in size\n  - Reduced minion HP (75 -> 20)\n  - Reduced minion move speed (325 -> 280)\n\n- DeGroot Royal\n  - Increased Necro Smash cooldown (3.25s -> 6s)\n\n- Demopan\n  - Taking damage while shield charging reduces remaining charging time\n  - Reduced full charge turning control to just +100%\n\n- Nightmare Medic\n  - Added a Meteor Shower ability\n    - Casts the meteor shower spell\n    - 40s cooldown\n    - 75% rage cost\n    - Can be used with M3/Special\n\n  - Fireball\n    - Reduced cooldown (15s -> 12.5s)\n    - Reduced rage cost (20 -> 15)\n\n  - Reduced stun durations by 33%\n    - Player stun (3s -> 2s)\n    - Sentry stun (6s -> 4.3s)\n\n  - Reduced spellbook damage vs. players (-40% -> -45%)"
+      }
+    ]
+  },
+  {
+    "date": "2026-11-30",
+    "title": "Map rotation, new bosses & weapon balance",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "maps",
+        "action": "removed",
+        "title": "North Mountain & Portal",
+        "description": "- Removed vsh_north_mountain_pb_panda2 and vsh_portal_v3"
+      },
+      {
+        "type": "general",
+        "action": "changed",
+        "title": "Dome color",
+        "description": "- Changed default dome color to purple"
+      },
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Psychadelic Doc, Pyronus, Ninja Spy & Saxton Hale",
+        "description": "- Added new bosses: Psychadelic Doc and Pyronus\n\n- Ninja Spy\n  - Added a disguise ability\n    - 30% rage cost\n    - 30s cooldown\n    - Use Reload to use\n\n  - Added a wall wall jump ability\n    - Can be used by double jumping while next to a wall\n    - Cooldown increases on each jump\n\n  - Added a sapper\n    - This weapon deploys +40% slower\n\n  - Rage changes:\n    - Added a speed boost for 6s\n    - Smoke bomb gun now gains 4 + 1 (every red player alive) to its reserve\n    - Smoke bomb gun deals +1900% building damage (deals 60~ damage per rocket)\n    - Smoke bomb gun: +40% faster firing speed\n    - Smoke bomb gun: +70% projectile speed\n\n  - Increased amount of lives to 3\n  - Reduced matrix duration (3s -> 2s)\n  - Reduced matrix slowdown (-50% -> -20%)\n  - No longer gains more damage if you're below 50% health (this was already a thing but gonna mention it anyway)\n  - Changed the melee to a knife (still shows up as the Shahanshah in first person)\n\n- Saxton Hale\n  - Reduced mighty slam weighdown gravity to 1.0\n  - Added a normal weighdown that all other bosses use, with a gravity of 6.0"
+      },
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Weapon balance changes",
+        "description": "- Crit-a-Cola\n  - Minicrits are replaced by crits\n\n- Bonk\n  - Now increases firing speed and reload speed by 50% for 8 seconds\n  - No longer makes the player invincible\n\n- Candy Cane\n  - Added: +40% faster firing speed\n  - Added: +165% jump height\n  - Added: +25% increased melee attack range\n  - Added: On Hit: Builds Boost\n  - Added: Hype Decays Over Time\n  - Added: Primary/Secondary weapon disabled\n  - Reduced damage needed for health pack to drop (270 -> 90)\n\n- Air Strike\n  - Added: -25 max health on wearer\n  - Increased the amount of damage required to increase clipsize (200 -> 300)\n  - Decreased reload speed (+55% -> +48%)\n  - Reduced maximum amount of rockets in a clip (+19 -> +11)\n  - Reduced firing speed while rocket jumping (+95% -> +92%)\n\n- Panic Attack\n  - Reverted to default TF2 attributes\n\n- Buff Banner\n  - Now gives the Precision powerup to wearer\n\n- Battalion's Backup\n  - Now gives the Resistance powerup to wearer\n\n- Concheror\n  - Now gives the Vampire powerup to wearer\n\n- All Swords\n  - Sword hits now ignore teammates\n\n- Chargin' Targe\n  - Added: 20 sec increase in charge duration\n  - Added: -100% increase in turning control while charging\n  - Added: +900% increase in charge impact damage\n  - Added: -100% increase in charge recharge rate\n  - Added: Melee kills refill 20% of your charge meter\n\n- Tide Turner\n  - Added: 50% fall damage reduction\n  - Added: +500% faster taunt speed on wearer\n  - Added: Melee kills refill 30% of your charge meter\n\n- Splendid Screen\n  - Added: +350% knockback\n  - Added: +75% increase in turning control while charging\n  - Added: +200% increase in charge recharge rate\n\n- Fists of Steel\n  - Added: +325% knockback\n  - Removed: On Hit: Gain up to 35 health"
+      }
+    ]
+  },
+  {
+    "date": "2026-11-25",
+    "title": "BASE Jumper fix",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "weapons",
+        "action": "fixed",
+        "title": "BASE Jumper",
+        "description": "- Base Jumper\n  - Can no longer be redeployed infinitely while in air"
+      }
+    ]
+  },
+  {
+    "date": "2026-11-01",
+    "title": "Halloween event ended",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "general",
+        "action": "removed",
+        "title": "Halloween spells, maps & Mimicer",
+        "description": "- Halloween event has ended. Spells, spookified maps and Mimicer have all been removed"
+      }
+    ]
+  },
+  {
+    "date": "2026-10-29",
+    "title": "Righteous Bison update",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Righteous Bison",
+        "description": "- Righteous Bison\n  - Added: Cannot be disabled by other weapons (such as Rocket Jumper)"
+      }
+    ]
+  },
+  {
+    "date": "2026-10-21",
+    "title": "Respawn fix, Gray Mann & weapon changes",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "general",
+        "action": "fixed",
+        "title": "FF2 respawn",
+        "description": "- Fixed /ff2respawn not respawning all players"
+      },
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Gray Mann",
+        "description": "- Gray Mann\n  - Now loses 7.5 mana per second"
+      },
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Beggar's Bazooka & Tribalman's Shiv",
+        "description": "- Beggar's Bazooka\n  - Reduced self damage force (-15% -> -40%)\n\n- Tribalman's Shiv\n  - Fixed self-bleed on wall climb"
+      }
+    ]
+  },
+  {
+    "date": "2026-10-06",
+    "title": "Rocket launcher balance changes",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Beggar's Bazooka & Air Strike",
+        "description": "- Beggar's Bazooka\n  - Added: -15% self damage force\n  - Increased damage penalty (-20% -> -40%)\n  - Reduced primary ammo increase (+900% -> +850%)\n  - Reduced reload time decrease (+80% -> +75%)\n\n- Air Strike\n  - Added: -10% damage to self\n  - Increased primary ammo increase (+200% -> +700%)\n  - Increased reload time decrease (+50% -> +55%)\n  - Increased max clip size increase on kill (16 -> 19)\n  - Removed health pack healing penalty"
+      }
+    ]
+  },
+  {
+    "date": "2026-10-04",
+    "title": "Dome, boss & weapon changes",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "general",
+        "action": "changed",
+        "title": "Dome changes & Mimicer invisibility",
+        "description": "- Dome changes\n  - When using /ff2respawn as a boss when dome is activated, red players will now get teleported to the control point\n  - Changed dome activation time (4:30 -> 3:45)\n  - Changed time until dome closes in (1:30 -> 1:15)\n\n- Potentially fixed Mimicer's invisibility effect staying"
+      },
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Gray Mann & Samur-eye",
+        "description": "- Gray Mann\n  - Changed his melee to a Gunslinger\n\n- Samur-eye\n  - Replaced the two current themes with new ones"
+      },
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Air Strike & Beggar's Bazooka",
+        "description": "- Air Strike\n  - Added minicrits\n  - Increased damage penalty (-13% -> -20%)\n  - Reduced reload time (+40% -> +50%)\n  - Reduced damage taken from rocket jumps (-45% -> -50%)\n  - Increased firing speed while rocket jumping (+90% -> +95%)\n  - Removed healing on hit\n  - Removed health from packs penalty\n\n- Beggar's Bazooka\n  - Increased clip size (+275% -> +725%)\n  - Increased primary ammo increase (+400% -> +1000%)\n  - Reduced reload time (+65% -> +80%)\n  - Increased projectile speed (+50% -> + 80%)\n  - Reduced self blast damage (-20% -> -25%)\n  - Increased firing speed (+90% -> +95%)"
+      }
+    ]
+  },
+  {
+    "date": "2026-10-02",
+    "title": "Halloween map updates & dance rage fix",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "maps",
+        "action": "changed",
+        "title": "Foreststation & Jungle Beach",
+        "description": "- Added a spookified version of vsh_foreststation\n- Updated vsh_jungle_beach to fix missing triggers (including door triggers)"
+      },
+      {
+        "type": "general",
+        "action": "fixed",
+        "title": "Dance rage",
+        "description": "- Fixed the dance rage affecting the boss as well"
+      }
+    ]
+  },
+  {
+    "date": "2026-10-01",
+    "title": "Halloween Event",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "general",
+        "action": "added",
+        "title": "Halloween event, spells, maps & dance rage",
+        "description": "- Halloween event has started! It will last till October 31st\n\n- Dead players will drop spells for the duration of the event\n\n- Certain maps have been spookified for the event:\n  - vsh_castle_siege\n  - vsh_crevice\n  - vsh_degroot_keep\n  - vsh_jungle_beach\n\n- Dance rage will now remove player disguise"
+      },
+      {
+        "type": "bosses",
+        "action": "added",
+        "title": "Mimicer",
+        "description": "- Added a reworked Mimicer, for the duration of the halloween event"
+      }
+    ]
+  },
+  {
+    "date": "2026-09-27",
+    "title": "Boss changes & overlay removal",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "general",
+        "action": "removed",
+        "title": "Boss bleed overlay",
+        "description": "- Removed bleed overlay from bosses"
+      },
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Easter Bunny, Samur-eye, Saxton Hale & Vagineer",
+        "description": "- Easter Bunny\n  - Grenades now detonate 30% faster\n\n- Samur-eye\n  - Has been reworked, now has the following abilities:\n    - Demonic possession - Become incredibly slow but gain insane melee range and buff. Costs 100% rage\n    - Parry - Returns any and all damage for 0.2s at the cost of standing still. Costs 5% rage\n    - Eye-Youkai - Summons a monoculus after a 2.0s delay. Costs 75% rage\n\n- Saxton Hale\n  - Added Mercenary Park and Yeti Park as new themes\n  - Removed the Tekken themes\n\n- Vagineer\n  - Removed reflect powerup from rage"
+      }
+    ]
+  },
+  {
+    "date": "2026-09-27",
+    "title": "Gameplay fixes & weapon changes",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "general",
+        "action": "fixed",
+        "title": "Boss overlays and waiting-for-players fixes",
+        "description": "- Jarate and bleed overlays will now show up as boss\n\n- Fixed some issues during \"waiting for players\" round:\n  - Fixed not being able to move\n  - Fixed Thermal Thruster and Force-a-Nature not working"
+      },
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Disciplinary Action, Solemn Vow & Jarate",
+        "description": "- Disciplinary Action\n  - Added: On Hit: Gain up to +25 health\n  - Added: +7% faster move speed on wearer\n  - Added: On Hit: Gain a speed boost\n\n- Solemn Vow\n  - Fixed being able to keep the speed increase between rounds\n\n- Jarate\n  - Will now apply the Jarated effect properly to bosses\n  - Will no longer consume boss rage"
+      }
+    ]
+  },
+  {
     "date": "2026-09-16",
     "title": "Updated maps, gameplay changes & misc changes",
     "status": "Completed",
@@ -31,7 +319,7 @@
       }
     ]
   },
-{
+  {
     "date": "2026-09-05",
     "title": "New maps & Stats changes",
     "status": "Completed",
