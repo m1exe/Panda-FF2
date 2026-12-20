@@ -2062,3 +2062,26 @@ body.map-viewer-open{
     font-size:.52rem;
   }
 }
+
+/* Weapon config viewer */
+#weapons .weapon-toolbar{flex-wrap:wrap;gap:12px}
+#weapons .ff-load{position:relative;cursor:pointer;padding:9px 12px;color:var(--cream);font:700 .8rem Arial;background:#38352f;border:1px solid #625b50;border-radius:4px;text-align:center}
+#weapons .ff-load:hover,#weapons .ff-load:focus-within{border-color:var(--orange)}
+#ff-file{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#ff-status{color:var(--blu-soft);font-weight:bold;font-size:.84rem;overflow-wrap:anywhere}
+#weapons .weapon-grid{align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+#weapons .weapon-card,#weapons .weapon-rule-head>div,#weapons .weapon-card-head h3{min-width:0;overflow-wrap:anywhere}
+#weapons .weapon-rule-head code{color:#b4aa9a;font-size:.72rem}
+#weapons .weapon-details-body{grid-template-columns:minmax(0,1fr)}
+#weapons .technical-values pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.72rem}
+#weapons .technical-values>summary,#weapons .player-attribute-note,#weapons .weapon-no-change{color:#b4aa99!important;font-size:.72rem!important}
+#weapons .player-attribute-value,#weapons .player-attribute-label{font-size:.8rem;white-space:normal;overflow-wrap:anywhere}
+#weapons .player-attribute-row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+#weapons .attribute-row code{flex:0 1 auto;max-width:48%;overflow-wrap:anywhere}
+#weapons .attribute-positive strong{color:#a7d8ed}
+#weapons .attribute-negative strong{color:#f5a68e}
+#weapons .weapon-rule{min-width:0}
+#weapons .item-img[hidden]{display:none}
+#weapons .weapon-details[open]+.ff-summary{display:none}
+#weapons .weapon-details:not([open])+.ff-summary{margin-top:11px}
+#weapons .weapon-card-head h3{font-size:1.04rem}
