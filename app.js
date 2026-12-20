@@ -1,7 +1,14 @@
 import { parseKeyValues, extractItems } from "./parser/cfg-parser.js";
 
-const [weaponsData, bossesData, commandsData, changelogData, mapsData, mapImagesData] = await Promise.all([
-  fetch("./data/weapons.json", { cache: "no-store" }).then(r => r.json()),
+import { parseRules, cardsFor, ruleCards } from "./parser/ff2.mjs";
+import { describe } from "./parser/stats.mjs";
+let configError="";
+const [defaultConfig, weaponsData, bossesData, commandsData, changelogData, mapsData, mapImagesData] = await Promise.all([
+  fetch("./data/weapon_rewrite.cfg",{cache:"no-store"}).then(r=>{
+    if(!r.ok) throw Error("weapon_rewrite.cfg HTTP "+r.status);
+    return r.text();
+  }).catch(e=>{configError=e.message; return ""}),
+  fetch("./data/weapons.json", { cache: "no-store" }).then(r => r.json()).catch(()=>[]),
   fetch("./data/bosses.json", { cache: "no-store" }).then(r => r.json()),
   fetch("./data/commands.json", { cache: "no-store" }).then(r => r.json()),
   fetch("./data/changelog.json", { cache: "no-store" }).then(r => r.json()),
@@ -11,7 +18,7 @@ const [weaponsData, bossesData, commandsData, changelogData, mapsData, mapImages
     .catch(() => ({}))
 ]);
 
-const weapons = Array.isArray(weaponsData) ? weaponsData : [weaponsData];
+const weapons = Array.isArray(weaponsData) && weaponsData.every(w=>Array.isArray(w.classes)&&Array.isArray(w.defindexes)) ? weaponsData : [];
 const bosses = {
   solo: Array.isArray(bossesData?.solo) ? bossesData.solo : [],
   duos: Array.isArray(bossesData?.duos) ? bossesData.duos : []
@@ -40,834 +47,98 @@ document.querySelectorAll("[data-view-link]").forEach(
   b => b.addEventListener("click", () => showView(b.dataset.viewLink))
 );
 
-let weaponSearchQuery = "";
-let weaponClassFilter = "all";
-
-function weaponRuleSearchText(rule){
-  if(!rule) return "";
-
-  const attrs = Object.keys(rule.attributes || {}).join(" ");
-  const custom = Object.keys(rule.custom || {}).join(" ");
-  const overrides = Object.entries(rule.classOverrides || {}).map(([className, value]) =>
-    `${className} ${weaponRuleSearchText(value)}`
-  ).join(" ");
-
-  return `${rule.label || ""} ${rule.sourceKey || ""} ${attrs} ${custom} ${overrides}`;
-}
-
-function weaponMatchesClass(weapon, classFilter){
-  if(classFilter === "all") return true;
-  if(classFilter === "Multi-class"){
-    return String(weapon.class || "").includes("/") || weapon.class === "Multi-class";
+const el=id=>document.getElementById(id);
+let source=null;
+const search=el('weapon-search'), filter=el('weapon-class-filter'), mode=el('ff-mode');
+const list=el('weapon-list'), status=el('ff-status');
+function loadConfig(text,name){
+  try{
+    const parsed=parseRules(text);
+    source=parsed;
+    status.textContent=name+' · '+parsed.all.length+' rules'+(parsed.other.length?' · Other sections skipped: '+parsed.other.join(', '):'');
+    renderWeapons();
+  }catch(e){
+    source=null;
+    status.textContent='Cannot read '+name+' — '+e.message;
+    list.replaceChildren();
+    el('weapon-result-count').textContent='0';
   }
-  return String(weapon.class || "").split(" / ").includes(classFilter);
 }
-
+function sourceName(v){
+  return v.rule?[v.rule.section,v.rule.key,v.sub].filter(Boolean).join(' → '):'No rule matched';
+}
+function rowHtml(r){
+  const d=describe(r);
+  return `<div class="player-attribute-row attribute-${d.kind}">
+    <span class="player-attribute-label">${escapeHtml(d.label)}</span>
+    <strong class="player-attribute-value">${escapeHtml(d.value)}</strong>
+    ${d.note?'<small class="player-attribute-note">'+escapeHtml(d.note)+'</small>':''}
+    </div>`;
+}
+function variantHtml(v){
+  const rows=v.rows||[], title=[v.label,v.slot].filter(Boolean).join(' · ');
+  return `<section class="weapon-rule ${v.rule?.section==='Classnames'?'classname-rule':''}">
+    <div class="weapon-rule-head"><div><strong>${escapeHtml(title)}</strong>
+    ${v.classname?'<code>'+escapeHtml(v.classname)+'</code>':''}
+    <code>${escapeHtml(sourceName(v))}</code></div></div>
+    ${rows.length?`<div class="player-attribute-list">${rows.map(rowHtml).join('')}</div>
+    <details class="technical-values"><summary>Exact CFG values (${rows.length})</summary>
+      ${rows.map(r=>`<div class="attribute-row"><span>${escapeHtml(r.group)} · ${escapeHtml(r.key)}</span><code>${escapeHtml(r.value)}</code></div>`).join('')}
+    </details>`:'<p class="weapon-no-change">No FF2 changes for this class.</p>'}
+  </section>`;
+}
 function renderWeapons(){
-  const q = weaponSearchQuery.toLowerCase().trim();
-
-  const list = weapons.filter(w => {
-    const changeText = (w.ff2Changes || []).map(weaponRuleSearchText).join(" ");
-    const text = `
-      ${w.name || ""}
-      ${w.classname || ""}
-      ${w.class || ""}
-      ${w.slot || ""}
-      ${(w.defindexes || []).join(" ")}
-      ${changeText}
-    `.toLowerCase();
-
-    return weaponMatchesClass(w, weaponClassFilter) && text.includes(q);
-  });
-
-  const counter = document.querySelector("#weapon-result-count");
-  if(counter) counter.textContent = list.length;
-
-  document.querySelector("#weapon-list").innerHTML = list.map(w => {
-    const rules = w.ff2Changes || [];
-    const itemRule = rules.find(rule => rule.source === "item");
-    const classnameRule = rules.find(rule => rule.source === "classname");
-
-    return `
-      <article class="item-card weapon-card">
-        ${w.image ? `<img class="item-img" src="${escapeAttr(w.image)}" alt="${escapeAttr(w.name)}" onerror="this.style.display='none'">` : ""}
-
-        <div class="weapon-card-head">
-          <div>
-            <h3>${escapeHtml(w.name)}</h3>
-            <p>${escapeHtml(w.class || "Unknown class")}${w.slot ? ` · ${escapeHtml(w.slot)}` : ""}</p>
-          </div>
-          ${w.changeCount ? `<span class="weapon-count-badge">${escapeHtml(w.changeCount)} changes</span>` : ""}
-        </div>
-
-        ${w.classname ? `<code class="weapon-classname">${escapeHtml(w.classname)}</code>` : ""}
-
-        <div class="weapon-badges">
-          ${(w.defindexes || []).length ? `<span class="tag">Item #${w.defindexes.map(escapeHtml).join(", #")}</span>` : ""}
-          ${classnameRule ? `<span class="tag shared-rule-tag">Shared classname rule</span>` : ""}
-          ${itemRule?.strip || classnameRule?.strip ? `<span class="tag warning-tag">Defaults stripped</span>` : ""}
-          ${itemRule?.clip !== undefined ? `<span class="tag">Clip: ${escapeHtml(itemRule.clip)}</span>` : ""}
-        </div>
-
-        ${rules.length ? `
-          <details class="weapon-details">
-            <summary>Show FF2 changes</summary>
-            <div class="weapon-details-body">
-              ${rules.map(renderWeaponRule).join("")}
-            </div>
-          </details>
-        ` : `<p class="weapon-no-change">No FF2 override data in the imported config.</p>`}
-      </article>
-    `;
-  }).join("") || `<div class="empty-state">No weapons match the current filters.</div>`;
+  if(!source) return;
+  const raw=mode.value==='rules';
+  filter.disabled=raw;
+  const query=search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  let cards=raw?ruleCards(source,weapons):cardsFor(source,weapons,filter.value);
+  const items=cards.map(w=>{
+    const ids=[...new Set(w.variants.flatMap(v=>v.ids||[]))];
+    const title=w.variants.length===1 && !raw?[w.variants[0].label,w.variants[0].slot].join(' · '):w.classes.join(' / ');
+    const terms=[w.name,title,...ids.map(x=>'#'+x),...w.variants.flatMap(v=>[v.label,v.slot,v.classname,sourceName(v),
+      ...(v.rows||[]).flatMap(r=>[r.key,r.value,...Object.values(describe(r))])])].join(' ').toLowerCase();
+    if(!query.every(q=>terms.includes(q))) return '';
+    const n=w.variants.reduce((total,v)=>total+(v.rows?.length||0),0);
+    const summary=!raw && w.variants.length===1 && !search.value.trim()
+      ? (w.variants[0].rows||[]).filter(r=>r.group!=='Setting' && !describe(r).note.startsWith('Raw')).slice(0,2).map(rowHtml).join(''):'';
+    const picture=w.image?`<img class="item-img" loading="lazy" src="${escapeHtml(w.image)}" alt="" onerror="this.hidden=true">`:'';
+    return `<article class="item-card weapon-card">${picture}
+    <div class="weapon-card-head"><h3>${escapeHtml(w.name)}</h3>
+    <span class="weapon-count-badge">${n} ${n===1?'entry':'entries'}</span></div>
+    <p>${escapeHtml(title)}</p>
+    <div class="weapon-badges">${ids.map(id=>'<span class="tag">#'+escapeHtml(id)+'</span>').join('')}</div>
+    <details class="weapon-details" ${query.length?'open':''}><summary>${raw?'Inspect rule':'Show FF2 changes'}</summary>
+    <div class="weapon-details-body">${w.variants.map(variantHtml).join('')}</div>
+    ${w.raw?`<details class="technical-values"><summary>All source fields</summary><pre>${escapeHtml(JSON.stringify(w.raw,null,2))}</pre></details>`:''}
+    </details>${summary?'<div class="player-attribute-list ff-summary">'+summary+'</div>':''}</article>`;
+  }).filter(Boolean);
+  el('weapon-result-count').textContent=items.length;
+  el('ff-unit').textContent=raw?'rules shown':'weapons shown';
+  list.innerHTML=items.join('')||'<div class="empty-state">No matches. Try another name, attribute or item index.</div>';
 }
-
-function renderWeaponRule(rule){
-  const title = rule.source === "item"
-    ? (rule.label || "Item-specific rule")
-    : "Shared classname rule";
-
-  const source = rule.source === "classname"
-    ? (rule.sourceKey || rule.label || "")
-    : (rule.sourceKey ? `Indexes: ${rule.sourceKey}` : "");
-
-  return `
-    <section class="weapon-rule ${rule.source === "classname" ? "classname-rule" : "item-rule"}">
-      <div class="weapon-rule-head">
-        <div>
-          <strong>${escapeHtml(title)}</strong>
-          ${source ? `<code>${escapeHtml(source)}</code>` : ""}
-        </div>
-        <span>${escapeHtml(ruleChangeCount(rule))} changes</span>
-      </div>
-
-      ${renderRuleFlags(rule)}
-      ${renderAttributeGroup("Standard attributes", rule.attributes, false)}
-      ${renderAttributeGroup("FF2 custom attributes", rule.custom, true)}
-
-      ${Object.keys(rule.classOverrides || {}).length ? `
-        <div class="class-override-list">
-          <div class="rule-group-title">Class overrides</div>
-          ${Object.entries(rule.classOverrides).map(([className, override]) => `
-            <div class="class-override">
-              <strong>${escapeHtml(className)}</strong>
-              ${renderRuleFlags(override)}
-              ${renderAttributeGroup("Standard attributes", override.attributes, false)}
-              ${renderAttributeGroup("FF2 custom attributes", override.custom, true)}
-            </div>
-          `).join("")}
-        </div>
-      ` : ""}
-    </section>
-  `;
+mode.addEventListener('change',renderWeapons);
+search.addEventListener('input',renderWeapons);
+filter.addEventListener('change',renderWeapons);
+let request=0;
+el('ff-file').addEventListener('change',async e=>{
+  const file=e.target.files[0];
+  if(!file) return;
+  const id=++request;
+  try {
+    const text=await file.text();
+    if(request===id) loadConfig(text,'Local preview · '+file.name);
+  }catch(e){if(request===id) status.textContent=e.message}
+  e.target.value='';
+});
+function resetCfg(){
+  request++;
+  if(!weapons.length){status.textContent='Weapon catalog unavailable. Check data/weapons.json.';return}
+  if(configError){status.textContent=configError;return}
+  loadConfig(defaultConfig,'weapon_rewrite.cfg');
 }
-
-function renderRuleFlags(rule){
-  const flags = [];
-
-  if(rule.strip !== undefined){
-    flags.push(`
-      <span class="rule-flag ${rule.strip ? "danger" : ""}">
-        ${rule.strip ? "Default weapon stats removed" : "Default weapon stats kept"}
-      </span>
-    `);
-  }
-
-  if(rule.clip !== undefined){
-    flags.push(`<span class="rule-flag">Clip size: ${escapeHtml(rule.clip)}</span>`);
-  }
-
-  return flags.length ? `<div class="rule-flags">${flags.join("")}</div>` : "";
-}
-
-function renderAttributeGroup(title, attributes, custom){
-  if(!attributes || !Object.keys(attributes).length) return "";
-
-  const entries = Object.entries(attributes);
-  const readable = entries
-    .map(([name, value]) => describeWeaponAttribute(name, value, custom))
-    .filter(Boolean)
-    .filter(item => !item.technicalOnly);
-
-  return `
-    <div class="attribute-group ${custom ? "custom-attributes" : ""}">
-      <div class="rule-group-title">${custom ? "FF2 effects" : "Gameplay changes"}</div>
-
-      ${readable.length ? `
-        <div class="player-attribute-list">
-          ${readable.map(renderPlayerAttribute).join("")}
-        </div>
-      ` : `
-        <div class="attribute-group-note">
-          This rule only contains technical/internal settings.
-        </div>
-      `}
-
-      <details class="technical-values">
-        <summary>Technical values (${entries.length})</summary>
-        <div class="attribute-list">
-          ${entries.map(([name, value]) => `
-            <div class="attribute-row">
-              <span title="${escapeAttr(name)}">${escapeHtml(prettyWeaponAttribute(name))}</span>
-              <code>${escapeHtml(value)}</code>
-            </div>
-          `).join("")}
-        </div>
-      </details>
-    </div>
-  `;
-}
-
-function renderPlayerAttribute(item){
-  return `
-    <div class="player-attribute-row ${item.kind ? `attribute-${escapeAttr(item.kind)}` : ""}">
-      <span class="player-attribute-label">${escapeHtml(item.label)}</span>
-      <strong class="player-attribute-value">${escapeHtml(item.value)}</strong>
-      ${item.note ? `<small class="player-attribute-note">${escapeHtml(item.note)}</small>` : ""}
-    </div>
-  `;
-}
-
-function describeWeaponAttribute(name, value, custom = false){
-  const key = normalizeWeaponAttribute(name);
-  const n = weaponAttributeNumber(value);
-
-  const row = (label, displayValue, note = "", kind = "") => ({
-    label,
-    value: displayValue,
-    note,
-    kind,
-    technicalOnly: false
-  });
-
-  const technicalOnly = () => ({
-    label: prettyWeaponAttribute(name),
-    value: "",
-    note: "",
-    kind: "",
-    technicalOnly: true
-  });
-
-  const enabled = n === null ? String(value) !== "0" : n !== 0;
-
-  // ---------------------------------------------------------------
-  // Damage dealt
-  // ---------------------------------------------------------------
-  if(["damage bonus", "damage penalty"].includes(key) && n !== null){
-    return row("Damage", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "dmg penalty vs players" && n !== null){
-    return row("Damage vs players", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "damage bonus vs burning" && n !== null){
-    return row("Damage vs burning enemies", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "damage bonus bullet vs sentry target" && n !== null){
-    return row("Bullet damage vs Sentry target", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "headshot damage increase" && n !== null){
-    return row("Headshot damage", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "weapon burn dmg increased" && n !== null){
-    return row("Afterburn damage", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "charge impact damage increased" && n !== null){
-    return row("Shield charge impact damage", multiplierPercent(n), "", multiplierKind(n));
-  }
-  
-  // ---------------------------------------------------------------
-  // Damage taken / knockback
-  // ---------------------------------------------------------------
-  if(["dmg from melee increased", "dmg from ranged reduced", "dmg taken increased"].includes(key) && n !== null){
-    const label = key === "dmg from melee increased"
-      ? "Melee damage taken"
-      : key === "dmg from ranged reduced"
-        ? "Ranged damage taken"
-        : "Damage taken";
-    return row(label, multiplierTaken(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  if(["dmg taken from fire reduced", "dmg taken from fire reduced on active"].includes(key) && n !== null){
-    return row(
-      key.endsWith("on active") ? "Fire damage taken while active" : "Fire damage taken",
-      multiplierTaken(n),
-      "",
-      n < 1 ? "positive" : n > 1 ? "negative" : ""
-    );
-  }
-
-  if(key === "dmg taken from bullets reduced" && n !== null){
-  return row(
-    "Bullet Resistance",
-    `${n < 1 ? "+" : "-"}${formatAttributeNumber(Math.abs(1 - n) * 100)}%`,
-    "",
-    n < 1 ? "positive" : n > 1 ? "negative" : ""
-  );
-}
-
-  if(key === "rocket jump damage reduction" && n !== null){
-    return row("Rocket-jump self damage", multiplierTaken(n), "", n < 1 ? "positive" : "negative");
-  }
-
-  if(key === "blast dmg to self increased" && n !== null){
-    return row("Self blast damage", multiplierTaken(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  if(key === "damage force reduction" && n !== null){
-    return row("Knockback taken", multiplierTaken(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  if(key === "self dmg push force decreased" && n !== null){
-    return row("Self-knockback", multiplierPercent(n), "", n < 1 ? "negative" : "positive");
-  }
-
-  if(key === "self dmg push force increased" && n !== null){
-    return row("Self-knockback", multiplierPercent(n), "", n > 1 ? "positive" : "negative");
-  }
-
-  // ---------------------------------------------------------------
-  // Spy cloak
-  // ---------------------------------------------------------------
-  if(key === "mult cloak meter consume rate" && n !== null){
-    return row(
-      "Cloak drain rate",
-      signedMultiplierPercent(n),
-      "",
-      n < 1 ? "positive" : n > 1 ? "negative" : ""
-    );
-  }
-
-  if(["cloak consume rate increased", "cloak consume rate decreased"].includes(key) && n !== null){
-    return row(
-      "Cloak drain rate",
-      signedMultiplierPercent(n),
-      "",
-      n < 1 ? "positive" : n > 1 ? "negative" : ""
-    );
-  }
-
-  if(["mult cloak meter regen rate", "cloak regen rate increased", "cloak regen rate decreased"].includes(key) && n !== null){
-    return row(
-      "Cloak regeneration rate",
-      signedMultiplierPercent(n),
-      "",
-      n > 1 ? "positive" : n < 1 ? "negative" : ""
-    );
-  }
-
-  // ---------------------------------------------------------------
-  // Attack / reload / handling speed
-  // ---------------------------------------------------------------
-  if(["fire rate bonus", "fire rate penalty", "fire rate bonus hidden"].includes(key) && n !== null){
-    return row("Attack speed", rateSpeedText(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  if(key === "rocketjump attackrate bonus" && n !== null){
-    return row("Attack speed while rocket jumping", rateSpeedText(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  if(["reload time decreased", "reload time increased"].includes(key) && n !== null){
-    return row("Reload time", timeMultiplierText(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  if(["deploy time decreased", "single wep deploy time decreased"].includes(key) && n !== null){
-    return row("Weapon draw time", timeMultiplierText(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  if(key === "deploy time increased" && n !== null){
-    return row("Weapon draw time", timeMultiplierText(n), "", n < 1 ? "positive" : "negative");
-  }
-
-  if(key === "switch from wep deploy time decreased" && n !== null){
-    return row("Switch-away time", timeMultiplierText(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  if(key === "single wep holster time increased" && n !== null){
-    return row("Weapon holster time", timeMultiplierText(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  if(["minigun spinup time decreased", "minigun spinup time increased"].includes(key) && n !== null){
-    return row("Minigun spin-up time", timeMultiplierText(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  if(key === "srifle charge rate decreased" && n !== null){
-    return row("Sniper Rifle charge time", timeMultiplierText(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  // ---------------------------------------------------------------
-  // Ammo / clip
-  // ---------------------------------------------------------------
-  if(key === "maxammo primary increased" && n !== null){
-    return row("Primary ammo", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(["maxammo secondary increased", "maxammo secondary reduced", "hidden secondary max ammo penalty"].includes(key) && n !== null){
-    return row("Secondary ammo", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "maxammo grenades1 increased" && n !== null){
-    return row("Grenade ammo", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(["clip size bonus", "clip size penalty"].includes(key) && n !== null){
-    return row("Clip size", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "bullets per shot bonus" && n !== null){
-    return row("Pellets per shot", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "clipsize increase on kill" && n !== null){
-    return row("Clip size on kill", `${signedNumber(n)} rounds`, "", n > 0 ? "positive" : "negative");
-  }
-
-  if(key === "ammo regen"){
-    return row("Ammo regeneration", enabled ? "Enabled" : "Disabled", "", enabled ? "positive" : "");
-  }
-
-  // ---------------------------------------------------------------
-  // Accuracy / projectile behavior
-  // ---------------------------------------------------------------
-  if(["weapon spread bonus", "spread penalty"].includes(key) && n !== null){
-    return row("Weapon spread", spreadText(n), "", n < 1 ? "positive" : n > 1 ? "negative" : "");
-  }
-
-  if(key === "projectile speed increased" && n !== null){
-    return row("Projectile speed", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "blast radius decreased" && n !== null){
-    return row("Blast radius", multiplierPercent(n), "", n < 1 ? "negative" : "positive");
-  }
-
-  if(key === "melee range multiplier" && n !== null){
-    return row("Melee range", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "flame life penalty" && n !== null){
-    return row("Flame lifetime", multiplierPercent(n), "", n < 1 ? "negative" : "positive");
-  }
-
-  if(key === "flame speed" && n !== null){
-    return row("Flame speed", `${formatAttributeNumber(n)} units/s`);
-  }
-
-  if(key === "flame spread degree" && n !== null){
-    return row("Flame spread", `${formatAttributeNumber(n)}°`);
-  }
-
-  if(key === "afterburn duration penalty" && n !== null){
-    return row("Afterburn duration", multiplierPercent(n), "", n < 1 ? "negative" : "positive");
-  }
-
-  // ---------------------------------------------------------------
-  // Movement
-  // ---------------------------------------------------------------
-  if(["move speed bonus", "move speed penalty", "major move speed bonus"].includes(key) && n !== null){
-    return row("Move speed", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "aiming movespeed increased" && n !== null){
-    return row("Move speed while aiming", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "major increased jump height" && n !== null){
-    return row("Jump height", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(["speed boost on hit", "speed boost on hit enemy"].includes(key) && n !== null){
-    return row("Speed boost on hit", `${formatAttributeNumber(n)} sec`, "", "positive");
-  }
-
-  if(key === "mod air control blast jump" && n !== null){
-    return row("Blast-jump air control", `×${formatAttributeNumber(n)}`, "", n > 1 ? "positive" : "");
-  }
-
-  // ---------------------------------------------------------------
-  // Health / healing
-  // ---------------------------------------------------------------
-  if(["max health additive bonus", "max health additive penalty"].includes(key) && n !== null){
-    return row("Max health", `${signedNumber(n)} HP`, "", n > 0 ? "positive" : n < 0 ? "negative" : "");
-  }
-
-  if(key === "health regen" && n !== null){
-    return row("Health regeneration", `${signedNumber(n)} HP/sec`, "", n > 0 ? "positive" : "negative");
-  }
-
-  if(key === "restore health on kill" && n !== null){
-    return row("Health on kill", `+${formatAttributeNumber(Math.abs(n))} HP`, "", "positive");
-  }
-
-  if(key === "heal on hit for rapidfire" && n !== null){
-    return row("Health on hit", `+${formatAttributeNumber(Math.abs(n))} HP`, "", "positive");
-  }
-
-  if(key === "health from packs decreased" && n !== null){
-    return row("Health from packs", multiplierPercent(n), "", n < 1 ? "negative" : "positive");
-  }
-
-  if(["health from healers reduced", "healing received penalty", "reduced healing from medics"].includes(key) && n !== null){
-    return row("Healing received", multiplierPercent(n), "", n < 1 ? "negative" : "positive");
-  }
-
-  if(key === "patient overheal penalty" && n !== null){
-    return row("Overheal received", multiplierPercent(n), "", n < 1 ? "negative" : "positive");
-  }
-
-  if(key === "overheal bonus" && n !== null){
-    return row("Overheal amount", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "lunchbox healing decreased" && n !== null){
-    return row("Lunchbox healing", multiplierPercent(n), "", n < 1 ? "negative" : "positive");
-  }
-
-  // ---------------------------------------------------------------
-  // Über / meters
-  // ---------------------------------------------------------------
-  if(key === "add uber charge on hit" && n !== null){
-    return row("ÜberCharge on hit", `+${formatAttributeNumber(n * 100)}%`, "", "positive");
-  }
-
-  if(["ubercharge rate bonus", "ubercharge rate bonus for healer"].includes(key) && n !== null){
-    return row("ÜberCharge build rate", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "uber duration bonus" && n !== null){
-    return row("Über duration", `×${formatAttributeNumber(n)}`, "", n > 1 ? "positive" : "");
-  }
-
-  if(key === "effect bar recharge rate increased" && n !== null){
-    return row("Item meter recharge", `×${formatAttributeNumber(n)}`);
-  }
-
-  if(key === "charge recharge rate increased" && n !== null){
-    return row("Charge recharge", `×${formatAttributeNumber(n)}`);
-  }
-
-  if(key === "item meter charge rate" && n !== null){
-    return row("Item meter charge rate", formatAttributeNumber(n));
-  }
-
-  if(key === "mult item meter charge rate" && n !== null){
-    return row("Item meter charge rate", `×${formatAttributeNumber(n)}`);
-  }
-
-  // ---------------------------------------------------------------
-  // Crit / mini-crit effects and common toggles
-  // ---------------------------------------------------------------
-  const toggleEffects = {
-    "crits become minicrits": ["Critical hits", "Become mini-crits"],
-    "minicrits become crits": ["Mini-crits", "Become critical hits"],
-    "crit vs burning players": ["Burning enemies", "Critical hits"],
-    "minicrit vs burning player": ["Burning enemies", "Mini-crits"],
-    "crit vs non burning players": ["Non-burning enemies", "Critical hits"],
-    "mod mini-crit airborne": ["Airborne enemies", "Mini-crits"],
-    "mod crit while airborne": ["While airborne", "Critical hits"],
-    "set damagetype ignite": ["On hit", "Ignites enemies"],
-    "drop health pack on kill": ["On kill", "Drops a health pack"],
-    "airblast disabled": ["Airblast", "Disabled"],
-    "backstab shield": ["Backstab shield", "Enabled"],
-    "cannot disguise": ["Disguise", "Disabled"],
-    "bidirectional teleport": ["Teleporters", "Two-way"],
-    "revolver use hit locations": ["Revolver hit locations", "Enabled"],
-    "auto fires full clip": ["Firing mode", "Automatically fires full clip"]
-  };
-
-  if(toggleEffects[key]){
-    const [label, activeText] = toggleEffects[key];
-    return row(label, enabled ? activeText : "Disabled", "", enabled ? "special" : "");
-  }
-
-  if(key === "hit self on miss"){
-    return row("Missing a melee swing", enabled ? "Hurts you" : "No self-damage", "", enabled ? "negative" : "");
-  }
-
-  if(key === "weapon burn time increased" && n !== null){
-    return row("Afterburn duration", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  if(key === "airblast cost increased" && n !== null){
-    return row("Airblast ammo cost", multiplierPercent(n), "", n > 1 ? "negative" : "positive");
-  }
-
-  if(key === "increase buff duration" && n !== null){
-    return row("Buff duration", multiplierPercent(n), "", multiplierKind(n));
-  }
-
-  // ---------------------------------------------------------------
-  // FF2 custom attributes
-  // ---------------------------------------------------------------
-  if(custom){
-    if(key === "knockback modifier" && n !== null){
-      return row("Knockback modifier", `×${formatAttributeNumber(n)}`);
-    }
-
-    if(key === "backstab damage" && n !== null){
-      return row("Backstab damage", `${formatAttributeNumber(n)} damage`, "", "positive");
-    }
-
-    if(key === "dmg taken from fall reduced" && n !== null){
-      return row("Fall damage taken", multiplierTaken(n), "", n < 1 ? "positive" : "negative");
-    }
-
-    if(key === "primary weapon disabled"){
-      return row("Primary weapon", enabled ? "Disabled" : "Enabled", "", enabled ? "negative" : "");
-    }
-
-    if(key === "secondary weapon disabled"){
-      return row("Secondary weapon", enabled ? "Disabled" : "Enabled", "", enabled ? "negative" : "");
-    }
-
-    if(key === "mid-air damage vs bosses" && n !== null){
-      return row("Mid-air damage vs bosses", `×${formatAttributeNumber(n)}`, "", n > 1 ? "positive" : "");
-    }
-
-    if(key === "medigun charge adds crit boost"){
-      return row("Medi Gun charge", enabled ? "Also grants crit boost" : "Normal", "", enabled ? "positive" : "");
-    }
-
-    if(key === "melts on backstab"){
-      return row("Backstab effect", enabled ? "Melts the victim" : "Disabled", "", "special");
-    }
-
-    if(key === "teleport on backstab"){
-      return row("Backstab effect", enabled ? "Teleports you" : "Disabled", "", "special");
-    }
-
-    if(key === "health loss on backstab teleport" && n !== null){
-      return row("Teleport backstab health cost", `${formatAttributeNumber(n)} HP`, "", n > 0 ? "negative" : "");
-    }
-
-    if(key === "rtd on backstab"){
-      return row("Backstab effect", enabled ? "Triggers an RTD effect" : "Disabled", "", "special");
-    }
-
-    // Confirmed Panda FF2 meanings.
-    if(key === "jarate limit" && n !== null){
-      return row(
-        "Maximum damage taken before Jarate effect disappears",
-        formatAttributeNumber(n),
-        "",
-        "special"
-      );
-    }
-
-    if(key === "jarate is rage loss" && n !== null){
-      return row(
-        "Rage lost upon getting Jarate'd",
-        `${formatAttributeNumber(n)}%`,
-        "",
-        n > 0 ? "negative" : ""
-      );
-    }
-
-    if(key === "mod crit type glow"){
-      return row(
-        "Forced Crit / Glow Type",
-        ff2CritTypeText(value),
-        "",
-        "special"
-      );
-    }
-
-    if(key === "mod crit type on bosses"){
-      return row(
-        "Forced Crit Type Against Bosses",
-        ff2CritTypeText(value),
-        "",
-        "special"
-      );
-    }
-
-    // Meanings for these are still intentionally not guessed.
-    if([
-      "mod airblast rage",
-      "charge outlines bosses"
-    ].includes(key)){
-      return technicalOnly();
-    }
-  }
-
-  // ---------------------------------------------------------------
-  // Explicitly technical/internal standard attributes
-  // ---------------------------------------------------------------
-  if([
-    "kill eater score type",
-    "kill eater kill type",
-    "item meter charge type",
-    "item meter resupply denied",
-    "grenades1 resupply denied",
-    "decapitate type",
-    "override projectile type"
-  ].includes(key)){
-    return technicalOnly();
-  }
-
-  // For attributes we do not have a dedicated human-readable conversion for,
-  // show the configured value instead of hiding it behind "Modified".
-  //
-  // This keeps the page useful without guessing what a custom/internal value
-  // means. The exact original key/value is still available under Technical values.
-  if(n !== null){
-    return row(
-      prettyWeaponAttribute(name),
-      formatAttributeNumber(n),
-      custom ? "FF2 custom value" : "TF2 configured value",
-      "neutral"
-    );
-  }
-
-  return row(
-    prettyWeaponAttribute(name),
-    String(value),
-    custom ? "FF2 custom value" : "TF2 configured value",
-    "neutral"
-  );
-}
-
-function ff2CritTypeText(value){
-  const n = weaponAttributeNumber(value);
-
-  if(n === 1) return "Minicrits";
-  if(n === 2) return "Crits";
-  if(n === 0) return "None";
-
-  return `Type ${String(value)}`;
-}
-
-function normalizeWeaponAttribute(name){
-  return String(name || "")
-    .replace(/_/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-}
-
-function weaponAttributeNumber(value){
-  const n = Number.parseFloat(String(value));
-  return Number.isFinite(n) ? n : null;
-}
-
-function formatAttributeNumber(value, maxDecimals = 1){
-  if(!Number.isFinite(value)) return String(value);
-
-  const rounded = Math.round(value * (10 ** maxDecimals)) / (10 ** maxDecimals);
-  return Number.isInteger(rounded)
-    ? String(rounded)
-    : String(rounded).replace(/0+$/, "").replace(/\.$/, "");
-}
-
-function signedNumber(value){
-  const text = formatAttributeNumber(value);
-  return value > 0 ? `+${text}` : text;
-}
-
-function signedMultiplierPercent(multiplier){
-  if(!Number.isFinite(multiplier)) return String(multiplier);
-
-  const percent = (multiplier - 1) * 100;
-  const rounded = Math.abs(percent) < 0.000001
-    ? 0
-    : Math.round(percent * 100) / 100;
-
-  if(rounded > 0) return `+${formatAttributeNumber(rounded, 2)}%`;
-  if(rounded < 0) return `${formatAttributeNumber(rounded, 2)}%`;
-  return "0%";
-}
-
-function multiplierPercent(multiplier){
-  if(!Number.isFinite(multiplier)) return String(multiplier);
-
-  const pct = (multiplier - 1) * 100;
-  if(Math.abs(pct) < 0.05) return "Normal";
-
-  return `${pct > 0 ? "+" : ""}${formatAttributeNumber(pct)}%`;
-}
-
-function multiplierTaken(multiplier){
-  if(!Number.isFinite(multiplier)) return String(multiplier);
-
-  const pct = (multiplier - 1) * 100;
-  if(Math.abs(pct) < 0.05) return "Normal";
-
-  return pct < 0
-    ? `${formatAttributeNumber(Math.abs(pct))}% less`
-    : `${formatAttributeNumber(pct)}% more`;
-}
-
-function multiplierKind(multiplier){
-  if(multiplier > 1) return "positive";
-  if(multiplier < 1) return "negative";
-  return "";
-}
-
-function rateSpeedText(multiplier){
-  if(!Number.isFinite(multiplier)) return String(multiplier);
-  if(multiplier === 0) return "No attack delay";
-  if(multiplier < 0) return `×${formatAttributeNumber(multiplier)}`;
-
-  const rateChange = ((1 / multiplier) - 1) * 100;
-  if(Math.abs(rateChange) < 0.05) return "Normal";
-
-  return rateChange > 0
-    ? `${formatAttributeNumber(rateChange)}% faster`
-    : `${formatAttributeNumber(Math.abs(rateChange))}% slower`;
-}
-
-function timeMultiplierText(multiplier){
-  if(!Number.isFinite(multiplier)) return String(multiplier);
-  if(multiplier === 0) return "Instant";
-
-  const pct = (multiplier - 1) * 100;
-  if(Math.abs(pct) < 0.05) return "Normal";
-
-  return pct < 0
-    ? `${formatAttributeNumber(Math.abs(pct))}% shorter`
-    : `${formatAttributeNumber(pct)}% longer`;
-}
-
-function spreadText(multiplier){
-  if(!Number.isFinite(multiplier)) return String(multiplier);
-
-  const pct = (multiplier - 1) * 100;
-  if(Math.abs(pct) < 0.05) return "Normal";
-
-  return pct < 0
-    ? `${formatAttributeNumber(Math.abs(pct))}% tighter`
-    : `${formatAttributeNumber(pct)}% wider`;
-}
-
-function ruleChangeCount(rule){
-  let total = Object.keys(rule.attributes || {}).length + Object.keys(rule.custom || {}).length;
-  if(rule.strip !== undefined) total++;
-  if(rule.clip !== undefined) total++;
-  Object.values(rule.classOverrides || {}).forEach(override => {
-    total += ruleChangeCount(override);
-  });
-  return total;
-}
-
-function prettyWeaponAttribute(name){
-  return String(name || "")
-    .replace(/_/g, " ")
-    .replace(/\bSRifle\b/gi, "Sniper Rifle")
-    .replace(/\bdmg\b/gi, "damage")
-    .replace(/\bwep\b/gi, "weapon")
-    .replace(/\bmod\b/gi, "modifier")
-    .replace(/\bmaxammo\b/gi, "max ammo")
-    .replace(/\bminicrits\b/gi, "mini-crits")
-    .replace(/\bcrits\b/gi, "crits")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/\b\w/g, char => char.toUpperCase());
-}
+el('ff-reset').addEventListener('click',resetCfg);
+resetCfg();
 
 function renderBossNameList(names, targetSelector){
   const target = document.querySelector(targetSelector);
@@ -1475,15 +746,6 @@ function renderChangelog(){
   `;
 }
 
-document.querySelector("#weapon-search").addEventListener("input", e => {
-  weaponSearchQuery = e.target.value;
-  renderWeapons();
-});
-
-document.querySelector("#weapon-class-filter").addEventListener("change", e => {
-  weaponClassFilter = e.target.value;
-  renderWeapons();
-});
 document.querySelector("#boss-search").addEventListener("input", e => renderBosses(e.target.value));
 document.querySelector("#map-search")?.addEventListener("input", e => {
   mapSearchQuery = e.target.value;
@@ -1659,7 +921,6 @@ function escapeAttr(value){
   return escapeHtml(value);
 }
 
-renderWeapons();
 renderBosses();
 renderMaps();
 renderCommands();
