@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#24231f">
   <title>Panda FF2 · Wikipedia</title>
-  <link rel="stylesheet" href="style.css?v=20260902-0200">
+  <link rel="stylesheet" href="style.css?v=ff2cfg-1">
 </head>
 <body>
   <header class="site-header">
@@ -117,7 +117,7 @@
         <div>
           <p class="eyebrow">DATABASE</p>
           <h2>Weapons</h2>
-          <p>Search by weapon name, TF2 class, slot or classname.</p>
+          <p>Search by weapon, class, ID or attribute. Values show CFG modifiers before other loadout effects.</p>
         </div>
 
         <input
@@ -146,12 +146,19 @@
           </select>
         </div>
 
+        <div class="weapon-filter-group">
+          <label for="ff-mode">View</label>
+          <select id="ff-mode"><option value="weapons">Weapon stats</option><option value="rules">CFG rules</option></select>
+        </div>
+        <label class="ff-load">Preview local CFG<input type="file" id="ff-file" accept=".cfg,.txt"></label>
+        <button id="ff-reset" type="button" class="ff-load">Reset CFG</button>
         <div class="weapon-db-stats">
           <strong id="weapon-result-count">0</strong>
-          <span>weapons shown</span>
+          <span id="ff-unit">weapons shown</span>
         </div>
       </div>
 
+      <p id="ff-status" role="status"></p>
       <div id="weapon-list" class="grid weapon-grid"></div>
     </section>
 
@@ -484,6 +491,6 @@
     <span>Team Fortress 2 and related trademarks belong to their respective owners.</span>
   </footer>
 
-  <script type="module" src="app.js?v=20260902-0200"></script>
+  <script type="module" src="app.js?v=ff2cfg-1"></script>
 </body>
 </html>
