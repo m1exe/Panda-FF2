@@ -1,5 +1,109 @@
 [
   {
+    "date": "2026-12-21",
+    "title": "Three new bosses, weapon balance & chat updates",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "general",
+        "action": "added",
+        "title": "Weighdown notifications",
+        "description": "- Chat now tells you when weighdown is on cooldown and when it’s ready to use again. Credit to m1.exe."
+      },
+      {
+        "type": "general",
+        "action": "changed",
+        "title": "Taunt crit messages",
+        "description": "- Updated the wording of the taunt crit message. It now stands out more in chat and appears more often."
+      },
+      {
+        "type": "bosses",
+        "action": "added",
+        "title": "Three new bosses",
+        "description": "- Freddy Fazbear\n- Hans Volter\n- Kirby"
+      },
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Random boss selection",
+        "description": "- The following bosses can no longer be picked at random.\n  - Demonman\n  - Epic Scout\n  - Gray Mann\n  - Handsome Rogue\n  - Hatsune Miku\n  - Samur-eye\n  - Saxton Hale\n  - Taming Engineer"
+      },
+      {
+        "type": "bosses",
+        "action": "removed",
+        "title": "Captain Rattleton",
+        "description": "- Removed gravity-related abilities from Captain Rattleton’s minions."
+      },
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Energineer",
+        "description": "- Removed Twisted Attraction (orb rage).\n- Reduced the number of lightning balls per rage from 9 to 4."
+      },
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Gray Mann",
+        "description": "- Reduced the respawn delay from 8 seconds to 6 seconds."
+      },
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Bonk",
+        "description": "- Now grants +65% jump height while active.\n- Increased the duration to 15 seconds."
+      },
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Crit-a-Cola",
+        "description": "- Increased the duration to 15 seconds."
+      },
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Righteous Bison",
+        "description": "- Increased the firing speed bonus from +25% to +33%."
+      },
+      {
+        "type": "weapons",
+        "action": "fixed",
+        "title": "Righteous Bison",
+        "description": "- Fixed an issue where equipping the Righteous Bison failed to disable the primary weapon."
+      },
+      {
+        "type": "weapons",
+        "action": "changed",
+        "title": "Thermal Thruster",
+        "description": "- Removed knockback attributes.\n- Removed melee damage reduction.\n- Reduced holster time from 0.8s to 0.0s.\n- Reduced the total cooldown from 30s to 14s."
+      },
+      {
+        "type": "weapons",
+        "action": "added",
+        "title": "Sandvich",
+        "description": "- +200 max health on wearer\n- -40% health from packs on wearer\n- +400% max misc ammo on wearer (5 Sandviches)\n- -100% maximum overheal on wearer"
+      },
+      {
+        "type": "weapons",
+        "action": "added",
+        "title": "Frontier Justice",
+        "description": "- +30% sentry firing speed\n- +15% sentry range"
+      },
+      {
+        "type": "weapons",
+        "action": "added",
+        "title": "Short Circuit",
+        "description": "- -100% knockback"
+      },
+      {
+        "type": "weapons",
+        "action": "added",
+        "title": "Your Eternal Reward",
+        "description": "- Added a HUD timer that shows how much time is left before the ability ends. Credit to m1.exe."
+      }
+    ]
+  },
+  {
     "date": "2026-12-16",
     "title": "Energineer & weapon balance",
     "status": "Completed",
