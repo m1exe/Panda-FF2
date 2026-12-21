@@ -5,25 +5,27 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#24231f">
   <title>Panda FF2 · Wikipedia</title>
-  <link rel="stylesheet" href="style.css?v=ff2cfg-1">
+  <link rel="stylesheet" href="style.css?v=ff2wiki-12">
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
       <button class="brand" data-view-link="home" aria-label="Go to home">
-        <span class="brand-title">Panda FF2 Wikipedia</span>
+        <span class="brand-title">Panda FF2</span>
         <span class="brand-note">Unofficial Community Project</span>
       </button>
 
       <nav aria-label="Main navigation">
         <button class="nav-btn active" data-view="home">Home</button>
         <button class="nav-btn" data-view="weapons">Weapons</button>
+        <button class="nav-btn" data-view="compare">Compare</button>
+        <button class="nav-btn" data-view="loadout">Loadouts</button>
         <button class="nav-btn" data-view="bosses">Bosses</button>
         <button class="nav-btn" data-view="maps">Maps</button>
         <button class="nav-btn" data-view="commands">Commands</button>
         <button class="nav-btn" data-view="rules">Rules</button>
         <button class="nav-btn" data-view="changelog">Changelog</button>
-        <button class="nav-btn" data-view="analyzer">CFG Analyzer</button>
+        <button class="nav-btn" id="searchOpen" data-action="search" aria-label="Search wiki" title="Search wiki (/)">Search</button>
       </nav>
     </div>
 
@@ -34,21 +36,21 @@
   </header>
 
   <main>
+    <div id="notice" role="status"></div>
     <section id="home" class="view active">
       <div class="hero">
         <div class="hero-copy">
           <p class="eyebrow">PANDA COMMUNITY · SERVER #13</p>
           <h1>Freak Fortress 2</h1>
           <p class="hero-text">
-            Community made wikipedia for FreakFortress 2 #013 Panda-Community.
-            Browse bosses and weapons, check useful commands, follow changes,
-            or inspect a config directly in your browser.
+            Community wiki for Panda-Community’s Freak Fortress 2 server.
+            Browse bosses, compare weapon changes and build a loadout for your class.
           </p>
 
           <div class="hero-actions">
             <button class="button primary" data-view-link="bosses">Browse bosses</button>
             <button class="button" data-view-link="commands">Commands</button>
-            <button class="button" data-view-link="analyzer">CFG Analyzer</button>
+            <button class="button" data-view-link="compare">Compare weapons</button>
           </div>
         </div>
 
@@ -62,7 +64,7 @@
 
           <div class="server-row">
             <span>Address</span>
-            <code>193.38.251.81:27015</code>
+            <button class="address-copy" title="Copy server address" aria-label="Copy server address" data-action="address"><code>193.38.251.81:27015</code></button>
           </div>
 
           <a class="connect-button" href="steam://connect/193.38.251.81:27015">
@@ -102,7 +104,17 @@
 
         <button class="home-card" data-view-link="changelog">
           <strong>Changelog</strong>
-          <span>Recent boss, weapon and gameplay changes.</span>
+          <span id="latest-patch">Recent boss, weapon and gameplay changes.</span>
+        </button>
+
+        <button class="home-card" data-view-link="compare">
+          <strong>Compare weapons</strong>
+          <span>See how two weapons differ for the same class.</span>
+        </button>
+
+        <button class="home-card" data-view-link="loadout">
+          <strong>Loadouts</strong>
+          <span>Check combined modifiers across weapon slots.</span>
         </button>
       </div>
 
@@ -121,7 +133,7 @@
         </div>
 
         <input
-          id="weapon-search"
+          id="weapon-search" aria-label="Search weapon"
           class="search"
           placeholder="Search weapons..."
           autocomplete="off"
@@ -150,15 +162,16 @@
           <label for="ff-mode">View</label>
           <select id="ff-mode"><option value="weapons">Weapon stats</option><option value="rules">CFG rules</option></select>
         </div>
-        <label class="ff-load">Preview local CFG<input type="file" id="ff-file" accept=".cfg,.txt"></label>
-        <button id="ff-reset" type="button" class="ff-load">Reset CFG</button>
+        <div class="weapon-filter-group">
+          <label for="weapon-slot">Slot</label>
+          <select id="weapon-slot"><option>All slots</option><option>Primary</option><option>Secondary</option><option>Melee</option><option>Watch</option></select>
+        </div>
         <div class="weapon-db-stats">
           <strong id="weapon-result-count">0</strong>
           <span id="ff-unit">weapons shown</span>
         </div>
       </div>
 
-      <p id="ff-status" role="status"></p>
       <div id="weapon-list" class="grid weapon-grid"></div>
     </section>
 
@@ -171,7 +184,7 @@
         </div>
 
         <input
-          id="boss-search"
+          id="boss-search" aria-label="Search boss"
           class="search"
           placeholder="Search boss names..."
           autocomplete="off"
@@ -213,7 +226,7 @@
         </div>
 
         <input
-          id="map-search"
+          id="map-search" aria-label="Search map"
           class="search"
           placeholder="Search maps..."
           autocomplete="off"
@@ -237,7 +250,7 @@
         </div>
 
         <input
-          id="command-search"
+          id="command-search" aria-label="Search command"
           class="search"
           placeholder="Search commands..."
           autocomplete="off"
@@ -399,7 +412,7 @@
         </div>
 
         <input
-          id="changelog-search"
+          id="changelog-search" aria-label="Search changelog"
           class="search"
           placeholder="Search changes..."
           autocomplete="off"
@@ -442,6 +455,7 @@
           <strong id="changelog-update-count">0</strong>
           <span>updates shown</span>
         </div>
+        <button id="expandUpdates" type="button" class="filter-btn">Expand all</button>
       </div>
 
       <div id="changelog-list" class="change-timeline"></div>
@@ -462,35 +476,17 @@
       </div>
     </section>
 
-    <section id="analyzer" class="view">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">LOCAL TOOL</p>
-          <h2>CFG Analyzer</h2>
-          <p>Inspect TF2 / FF2 KeyValues-style configs without uploading them anywhere.</p>
-        </div>
-      </div>
-
-      <div id="dropzone" class="dropzone">
-        <span class="cfg-label">.CFG</span>
-        <h3>Drop a config here</h3>
-        <p>The file stays in your browser.</p>
-
-        <label class="button primary file-label">
-          Choose file
-          <input id="cfg-file" type="file" accept=".cfg,.txt">
-        </label>
-      </div>
-
-      <div id="analysis-output" class="hidden"></div>
-    </section>
+    <section id="page" class="view"></section>
   </main>
+
+  <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+  <div id="toast" role="status"></div>
 
   <footer>
     <span>Panda Freak Fortress 2 Wikipedia · GitHub Page maintained by m1.exe & Kruphixx</span>
     <span>Team Fortress 2 and related trademarks belong to their respective owners.</span>
   </footer>
 
-  <script type="module" src="app.js?v=ff2cfg-1"></script>
+  <script type="module" src="app.js?v=ff2wiki-12"></script>
 </body>
 </html>
