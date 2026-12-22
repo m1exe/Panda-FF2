@@ -1,5 +1,43 @@
 [
   {
+    "date": "2026-12-22",
+    "title": "Amplifier fix & boss updates",
+    "status": "Completed",
+    "source": "Discord Post",
+    "changes": [
+      {
+        "type": "general",
+        "action": "fixed",
+        "title": "Amplifier",
+        "description": "- Fixed an issue where the Amplifier reset the revenge crits counter. Credit to Skull."
+      },
+      {
+        "type": "bosses",
+        "action": "added",
+        "title": "BomberZ",
+        "description": "- Added updated Sentry Buster models with an Über skin. Credit to m1.exe."
+      },
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Dic Soupcan",
+        "description": "- Applied a potential fix for fog issues related to Your Eternal Reward (YER). Credit to m1.exe."
+      },
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Freddy Fazbear",
+        "description": "- RED players are now outlined when Freddy uses rage.\n- Applied a potential fix for fog issues related to Your Eternal Reward (YER). Credit to m1.exe."
+      },
+      {
+        "type": "bosses",
+        "action": "changed",
+        "title": "Hans Volter",
+        "description": "- Increased stun duration from 6s to 10s.\n- Rage now grants resistances.\n- The Classic now fires bullets and has a +25% damage bonus.\n- Increased lunge velocity from 1100 to 1400."
+      }
+    ]
+  },
+  {
     "date": "2026-12-21",
     "title": "Three new bosses, weapon balance & chat updates",
     "status": "Completed",
